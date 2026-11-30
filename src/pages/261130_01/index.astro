@@ -8,9 +8,7 @@ const puzzleId = '261130_01';
 const title = '261130 로씨니 스도쿠';
 const subtitle = '각 행과 열의 양쪽 끝 세 숫자가 오름차순이나 내림차순이 되지 않도록 채우세요';
 ---
-<PuzzleLayout {title} {puzzleId} {subtitle} description={subtitle}
-  showCloud={false} showLeaderboard={false}>
-  <meta slot="head" name="robots" content="noindex, nofollow" />
+<PuzzleLayout {title} {puzzleId} {subtitle} description={subtitle}>
   <div slot="rules">
     각 가로줄, 세로줄, 3×3 박스에 1부터 9까지 한 번씩 들어가도록 빈칸을 채우세요.<br />
     격자 밖 화살표는 그쪽 가장자리에서 시작하는 세 숫자가 오름차순 또는 내림차순임을 나타냅니다. 그런 곳에는 모두 화살표가 표시됩니다.<br />
@@ -28,5 +26,5 @@ const subtitle = '각 행과 열의 양쪽 끝 세 숫자가 오름차순이나 
   import { givens, rossiniConflicts } from '../../lib/rossini-sudoku.js';
   import { initVisualSudoku } from '../../scripts/visual-sudoku.js';
 
-  initVisualSudoku(givens, rossiniConflicts);
+  initVisualSudoku(givens, { extraConflicts: rossiniConflicts, enableRecords: true });
 </script>

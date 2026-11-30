@@ -13,28 +13,48 @@ function conflicts(values) {
   return bad;
 }
 
-export function initVisualSudoku(givens, extraConflicts = () => []) {
+export function initVisualSudoku(givens, { extraConflicts = () => [], enableRecords = false } = {}) {
   const $ = id => document.getElementById(id);
   const game = $('visualGame');
   const puzzleId = game.dataset.puzzleId;
+  const storageKey = `puzzle-test:${puzzleId}`;
   const fixed = [...givens].map(Number);
   const cells = [...$('visualBoard').querySelectorAll('[data-cell]')];
   let values = fixed.slice(), selected = 0;
   let notes = Array.from({length:81}, () => []), notesMode = false;
+  let complete = false;
 
   function state() {
     return { version: 1, puzzleId, values: [...values], notes: notes.map(note => [...note]) };
   }
 
   function persist() {
-    try { localStorage.setItem(`puzzle-test:${puzzleId}`, JSON.stringify(state())); }
+    try { localStorage.setItem(storageKey, JSON.stringify(state())); }
     catch { window.showToast('브라우저에 저장하지 못했습니다.'); }
+  }
+
+  function applyState(saved) {
+    values = fixed.map((given, index) => {
+      const value = saved.values?.[index];
+      return given || (Number.isInteger(value) && value >= 0 && value <= 9 ? value : 0);
+    });
+    notes = fixed.map((given, index) => {
+      const memo = saved.notes?.[index];
+      if (given || !Array.isArray(memo)) return [];
+      return [...new Set(memo.filter(n => Number.isInteger(n) && n >= 1 && n <= 9))];
+    });
+  }
+
+  function checkComplete() {
+    if (enableRecords && complete && window.puzzlePage?.published) {
+      window.recordCompletion(puzzleId, state());
+    }
   }
 
   function render() {
     const bad = conflicts(values);
     for (const index of extraConflicts(values)) bad.add(index);
-    const complete = bad.size === 0 && values.every(n => Number.isInteger(n) && n >= 1 && n <= 9);
+    complete = bad.size === 0 && values.every(n => Number.isInteger(n) && n >= 1 && n <= 9);
     cells.forEach((cell, i) => {
       cell.classList.toggle('selected', !complete && i === selected);
       cell.classList.toggle('conflict', bad.has(i));
@@ -56,6 +76,7 @@ export function initVisualSudoku(givens, extraConflicts = () => []) {
       }
     });
     $('visualComplete').hidden = !complete;
+    checkComplete();
   }
 
   function select(index) {
@@ -117,23 +138,35 @@ export function initVisualSudoku(givens, extraConflicts = () => []) {
     if (confirm('입력한 숫자와 메모를 모두 초기화할까요?')) {
       values = fixed.slice();
       notes = Array.from({length:81}, () => []);
+      if (enableRecords && window.puzzlePage?.published) window.resetCompletion(puzzleId);
       persist();
       render();
     }
   });
   try {
-    const saved = JSON.parse(localStorage.getItem(`puzzle-test:${puzzleId}`));
-    if (saved?.puzzleId === puzzleId) {
-      values = fixed.map((given, index) => {
-        const value = saved.values?.[index];
-        return given || (Number.isInteger(value) && value >= 0 && value <= 9 ? value : 0);
-      });
-      notes = fixed.map((given, index) => {
-        const memo = saved.notes?.[index];
-        if (given || !Array.isArray(memo)) return [];
-        return [...new Set(memo.filter(n => Number.isInteger(n) && n >= 1 && n <= 9))];
-      });
-    }
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved?.puzzleId === puzzleId) applyState(saved);
   } catch {}
+
+  if (enableRecords) {
+    window.checkComplete = checkComplete;
+    window.handleCloudSave = () => window.saveProgressCloud(puzzleId, state());
+    window.handleCloudLoad = async () => {
+      const owner = window.puzzleAccount?.user?.id;
+      const before = JSON.stringify(state());
+      const saved = await window.loadProgressCloud(puzzleId);
+      if (saved == null || owner !== window.puzzleAccount?.user?.id || before !== JSON.stringify(state())) return;
+      if (saved.version !== 1 || saved.puzzleId !== puzzleId
+        || !Array.isArray(saved.values) || saved.values.length !== fixed.length
+        || !Array.isArray(saved.notes) || saved.notes.length !== fixed.length) {
+        window.showToast('이 문제에 맞는 저장 데이터가 아닙니다.');
+        return;
+      }
+      if (!confirm('클라우드 기록으로 현재 진행 상황을 바꿀까요?')) return;
+      applyState(saved);
+      persist();
+      render();
+    };
+  }
   render();
 }
