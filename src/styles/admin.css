@@ -1,16 +1,6 @@
 @import './puzzle-difficulty.css';
 @import './account-controls.css';
 
-.recent-banner[data-static] {
-  background: #000;
-  border-bottom-color: #000;
-}
-.recent-banner[data-static] .recent-banner-text {
-  color: #fff;
-  font-weight: 700;
-  letter-spacing: .08em;
-}
-
 body:has(.admin-shell) .page-content { width: min(96vw, 640px); }
 .admin-shell {
   --admin-border: #e8e5df;

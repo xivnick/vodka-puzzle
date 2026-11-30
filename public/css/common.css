@@ -116,6 +116,16 @@ body { padding-top: 0; }
   overflow: hidden;
 }
 
+.recent-banner[data-static] {
+  background: #000;
+  border-bottom-color: #000;
+}
+.recent-banner[data-static] .recent-banner-text {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
 .recent-banner-viewport {
   position: relative;
   width: 100%;

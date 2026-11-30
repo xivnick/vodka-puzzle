@@ -112,10 +112,11 @@ async function applyPuzzleDetails(puzzleId) {
     if (summary) summary.textContent = puzzle.summary;
     document.title = `${puzzle.title} · vodka puzzle`;
     window.puzzlePage.published = puzzle.published;
+    const isTest = !puzzle.published && (puzzle.status === 'test' || puzzle.status === 'draft');
+    updatePuzzleTestBanner(isTest);
     if (status) {
-      status.hidden = puzzle.published;
-      const label = puzzle.status === 'test' || puzzle.status === 'draft' ? '테스트 중인' : '공개 예정인';
-      status.textContent = puzzle.published ? '' : `${label} 문제입니다. 완료 기록과 클라우드 저장은 연결되지 않습니다.`;
+      status.hidden = puzzle.published || isTest;
+      status.textContent = status.hidden ? '' : '공개 예정인 문제입니다. 완료 기록과 클라우드 저장은 연결되지 않습니다.';
     }
     if (leaderboard) leaderboard.hidden = !puzzle.published;
     initCloudBtns();
@@ -320,12 +321,13 @@ function startRecentBannerRotation(banner, messages) {
 }
 
 function resumeRecentBannerRotation() {
-  if (_recentBannerRotateTimer || _recentBannerMessages.length <= 1) return;
+  if (hasStaticBanner() || _recentBannerRotateTimer || _recentBannerMessages.length <= 1) return;
   const banner = document.getElementById('recentBanner');
   if (banner) startRecentBannerRotation(banner, _recentBannerMessages);
 }
 
 async function renderRecentBanner(rows) {
+  if (hasStaticBanner()) return;
   const header = document.querySelector('.site-header');
   if (!header) return;
   let banner = document.getElementById('recentBanner');
@@ -358,6 +360,7 @@ async function renderRecentBanner(rows) {
 
   banner.style.display = 'flex';
   const titleMap = await getPuzzleTitleMap();
+  if (hasStaticBanner()) return;
   _recentBannerMessages = rows.map(row => {
     const daily = /^daily-sudoku:(\d{4}-\d{2}-\d{2})$/.exec(row.puzzle_id);
     const puzzleTitle = daily ? `${daily[1].replaceAll('-', '').slice(2)} Daily Sudoku` : titleMap.get(row.puzzle_id) || row.puzzle_id;
@@ -370,6 +373,27 @@ async function renderRecentBanner(rows) {
 
 function hasStaticBanner() {
   return document.getElementById('recentBanner')?.hasAttribute('data-static');
+}
+
+function updatePuzzleTestBanner(isTest) {
+  const banner = document.getElementById('recentBanner');
+  if (!banner || isTest === hasStaticBanner()) return;
+
+  if (isTest) {
+    stopRecentBannerPolling();
+    stopRecentBannerRotation();
+    _recentBannerTransitionToken++;
+    finishRecentBannerTransition(banner);
+    banner.setAttribute('data-static', '');
+    banner.innerHTML = '<span class="recent-banner-text">테스트</span>';
+    _recentBannerSignature = null;
+    _recentBannerMessages = [];
+  } else {
+    banner.removeAttribute('data-static');
+    banner.replaceChildren();
+    refreshRecentBanner(true);
+    startRecentBannerPolling();
+  }
 }
 
 function initRecentBanner() {
