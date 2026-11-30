@@ -1,0 +1,32 @@
+---
+import PuzzleLayout from '../../layouts/PuzzleLayout.astro';
+import PuzzleCompletion from '../../components/PuzzleCompletion.astro';
+import VisualSudokuBoard from '../../components/VisualSudokuBoard.astro';
+import { givens } from '../../lib/rossini-sudoku.js';
+
+const puzzleId = '261130_01';
+const title = '261130 로씨니 스도쿠';
+const subtitle = '각 행과 열의 양쪽 끝 세 숫자가 오름차순이나 내림차순이 되지 않도록 채우세요';
+---
+<PuzzleLayout {title} {puzzleId} {subtitle} description={subtitle}
+  showCloud={false} showLeaderboard={false}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <div slot="rules">
+    각 가로줄, 세로줄, 3×3 박스에 1부터 9까지 한 번씩 들어가도록 빈칸을 채우세요.<br />
+    격자 밖 화살표는 그쪽 가장자리에서 시작하는 세 숫자가 오름차순 또는 내림차순임을 나타냅니다. 그런 곳에는 모두 화살표가 표시됩니다.<br />
+    이 문제에는 화살표가 없습니다. 각 행과 열의 양쪽 끝에서 세 숫자가 오름차순도 내림차순도 아니어야 합니다.
+  </div>
+  <div slot="controls">
+    칸을 누른 뒤 숫자 버튼으로 입력하고, 지우기 버튼으로 지우세요.<br />
+    메모하기 버튼이나 M 키로 메모 입력을 켜고 끄세요.
+  </div>
+  <VisualSudokuBoard {puzzleId} {givens} label="로씨니 스도쿠" />
+  <PuzzleCompletion slot="completion" id="visualComplete" />
+</PuzzleLayout>
+
+<script>
+  import { givens, rossiniConflicts } from '../../lib/rossini-sudoku.js';
+  import { initVisualSudoku } from '../../scripts/visual-sudoku.js';
+
+  initVisualSudoku(givens, rossiniConflicts);
+</script>

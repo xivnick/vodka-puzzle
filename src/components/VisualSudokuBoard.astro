@@ -1,0 +1,25 @@
+---
+import NumberPad from './NumberPad.astro';
+import '../styles/daily-sudoku.css';
+const { puzzleId, givens, label = '스도쿠' } = Astro.props;
+const fixed = [...givens].map(Number);
+---
+<section id="visualGame" data-puzzle-id={puzzleId} aria-label={label}>
+  <div class="sudoku-board-tools"><button id="visualNotes" class="sudoku-notes-toggle" type="button" tabindex="-1" aria-pressed="false">메모하기</button></div>
+  <div id="visualBoard" class="sudoku-board" role="group" aria-label={`9행 9열 ${label}`}>
+    {fixed.map((n, i) => <button type="button"
+      class:list={['sudoku-cell', { given: !!n }]}
+      data-cell={i} tabindex={i === 0 ? 0 : -1}
+      aria-label={`${Math.floor(i / 9) + 1}행 ${i % 9 + 1}열, ${n || '빈칸'}${n ? ', 고정 숫자' : ''}`}>{n || ''}</button>)}
+  </div>
+  <NumberPad id="visualNumbers" max={9} />
+  <div class="bottom-buttons">
+    <button id="visualErase" type="button">지우기</button>
+    <button id="visualReset" type="button" class="danger">초기화</button>
+  </div>
+</section>
+<style>
+  #visualGame { width:100%; }
+  #visualBoard .sudoku-cell { -webkit-tap-highlight-color:transparent; }
+  #visualBoard .sudoku-cell.conflict { background:#fbeaea; }
+</style>
