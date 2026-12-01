@@ -10,9 +10,19 @@ const columns = grid[0].length;
 
 let board = Array(cells.length).fill(EMPTY);
 let notesMode = false;
+let complete = false;
+
+function state() {
+  return { version: 1, board: [...board] };
+}
+
+function checkComplete() {
+  if (complete && window.puzzlePage?.published) window.recordCompletion(puzzleId, state());
+}
 
 function render() {
-  const { adjacentErased, disconnected, duplicateRows, duplicateColumns, complete } = inspectHitori(board);
+  const { adjacentErased, disconnected, duplicateRows, duplicateColumns, complete: solved } = inspectHitori(board);
+  complete = solved;
   cells.forEach((cell, index) => {
     const erased = board[index] === ERASED;
     const noted = board[index] === NOTE;
@@ -36,10 +46,11 @@ function render() {
   });
   reset.disabled = !board.some(Boolean);
   completion.hidden = !complete;
+  checkComplete();
 }
 
 function persist() {
-  try { window.saveLocalState(puzzleId, { version: 1, board }); }
+  try { window.saveLocalState(puzzleId, state()); }
   catch { window.showToast('브라우저에 저장하지 못했습니다.'); }
 }
 
@@ -66,18 +77,40 @@ cells.forEach((cell, index) => {
 reset.addEventListener('click', () => {
   if (!confirm('지운 칸과 메모를 모두 초기화할까요?')) return;
   board.fill(EMPTY);
+  if (window.puzzlePage?.published) window.resetCompletion(puzzleId);
   persist();
   render();
 });
 
+function parseBoard(saved) {
+  if (saved?.version !== 1 || !Array.isArray(saved.board) || saved.board.length !== cells.length) return null;
+  return saved.board.map(mark => mark === ERASED || mark === NOTE ? mark : EMPTY);
+}
+
 function restore() {
   try {
-    const saved = window.loadLocalState(puzzleId);
-    if (saved?.version === 1 && Array.isArray(saved.board) && saved.board.length === cells.length) {
-      board = saved.board.map(mark => mark === ERASED || mark === NOTE ? mark : EMPTY);
-    }
+    const restored = parseBoard(window.loadLocalState(puzzleId));
+    if (restored) board = restored;
   } catch {}
   render();
 }
+
+window.checkComplete = checkComplete;
+window.handleCloudSave = () => window.saveProgressCloud(puzzleId, state());
+window.handleCloudLoad = async () => {
+  const owner = window.puzzleAccount?.user?.id;
+  const before = JSON.stringify(board);
+  const saved = await window.loadProgressCloud(puzzleId);
+  if (saved == null || owner !== window.puzzleAccount?.user?.id || before !== JSON.stringify(board)) return;
+  const restored = parseBoard(saved);
+  if (!restored) {
+    window.showToast('이 문제에 맞는 저장 데이터가 아닙니다.');
+    return;
+  }
+  if (!confirm('클라우드 기록으로 현재 진행 상황을 바꿀까요?')) return;
+  board = restored;
+  persist();
+  render();
+};
 
 window.startLocalPuzzle(puzzleId, restore, restore);

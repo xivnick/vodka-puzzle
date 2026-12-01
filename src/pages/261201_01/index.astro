@@ -8,7 +8,7 @@ const puzzleId = '261201_01';
 const { title, summary } = catalog.find(puzzle => puzzle.id === puzzleId);
 const columns = grid[0].length;
 ---
-<PuzzleLayout {title} {puzzleId} subtitle={summary} description={summary} showCloud={false} showLeaderboard={false}>
+<PuzzleLayout {title} {puzzleId} subtitle={summary} description={summary}>
   <div slot="rules">
     다음 규칙에 따라 격자의 일부 칸을 지우세요.
     <ul>
