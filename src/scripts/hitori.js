@@ -6,7 +6,6 @@ const cells = [...game.querySelectorAll('[data-cell]')];
 const notesToggle = document.getElementById('hitoriNotes');
 const reset = document.getElementById('hitoriReset');
 const completion = document.getElementById('hitoriComplete');
-const feedback = document.getElementById('hitoriFeedback');
 const columns = grid[0].length;
 
 let board = Array(cells.length).fill(EMPTY);
@@ -35,14 +34,6 @@ function render() {
     if (duplicateColumns.has(column)) labels.push('열의 합 중복');
     cell.setAttribute('aria-label', labels.join(', '));
   });
-  const messages = [];
-  if (adjacentErased.size) messages.push('지운 칸끼리 맞닿아 있습니다.');
-  if (disconnected.size) messages.push('남은 칸이 나뉘어 있습니다.');
-  if (duplicateRows.size && duplicateColumns.size) messages.push('오른쪽과 아래에 합이 같은 행과 열을 표시했습니다.');
-  else if (duplicateRows.size) messages.push('오른쪽에 합이 같은 행을 표시했습니다.');
-  else if (duplicateColumns.size) messages.push('아래에 합이 같은 열을 표시했습니다.');
-  const message = messages.join(' ');
-  if (feedback.textContent !== message) feedback.textContent = message;
   reset.disabled = !board.some(Boolean);
   completion.hidden = !complete;
 }

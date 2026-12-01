@@ -39,7 +39,6 @@ const columns = grid[0].length;
     <div class="bottom-buttons">
       <button id="hitoriReset" type="button" class="danger" disabled>초기화</button>
     </div>
-    <p id="hitoriFeedback" class="feedback" role="status"></p>
   </section>
   <PuzzleCompletion slot="completion" id="hitoriComplete" />
 </PuzzleLayout>
@@ -84,6 +83,4 @@ const columns = grid[0].length;
     content: ''; position: absolute; top: 15%; right: 15%; width: 5px; height: 5px;
     border-radius: 50%; background: #4a6fa5;
   }
-  .feedback { margin: 8px 0 0; color: #a23c3c; text-align: center; font-size: .82rem; line-height: 1.5; }
-  .feedback:empty { margin: 0; }
 </style>
