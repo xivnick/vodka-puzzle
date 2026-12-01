@@ -30,13 +30,16 @@ const columns = grid[0].length;
       {grid.flat().map((number, index) => {
         const label = `${Math.floor(index / columns) + 1}행 ${index % columns + 1}열, 숫자 ${number}`;
         return <button type="button" class="cell" data-cell={index} data-label={label} aria-label={label} aria-pressed="false">
-          <span aria-hidden="true">{number}</span>
+          <span class="cell-number" aria-hidden="true">{number}</span>
+          {index % columns === columns - 1 && <span class="row-marker" aria-hidden="true"></span>}
+          {index >= (grid.length - 1) * columns && <span class="column-marker" aria-hidden="true"></span>}
         </button>;
       })}
     </div>
     <div class="bottom-buttons">
       <button id="hitoriReset" type="button" class="danger" disabled>초기화</button>
     </div>
+    <p id="hitoriFeedback" class="feedback" role="status"></p>
   </section>
   <PuzzleCompletion slot="completion" id="hitoriComplete" />
 </PuzzleLayout>
@@ -67,9 +70,20 @@ const columns = grid[0].length;
   .cell:focus-visible { background: #e8edf5; }
   .cell.erased { background: #262626; }
   .cell.erased:focus-visible { background: #4b5565; }
-  .cell.erased span { visibility: hidden; }
+  .cell.erased .cell-number { visibility: hidden; }
+  .cell.disconnected { background: #f5dcdc; }
+  .cell.disconnected:focus-visible { background: #ecc6c6; }
+  .cell.erased.adjacent { background: #a94444; }
+  .cell.erased.adjacent:focus-visible { background: #873535; }
+  .row-marker, .column-marker {
+    display: none; position: absolute; background: #e16666; pointer-events: none;
+  }
+  .duplicate-row .row-marker { display: block; right: 0; inset-block: 0; width: 4px; }
+  .duplicate-column .column-marker { display: block; bottom: 0; inset-inline: 0; height: 4px; }
   .cell.noted::after {
     content: ''; position: absolute; top: 15%; right: 15%; width: 5px; height: 5px;
     border-radius: 50%; background: #4a6fa5;
   }
+  .feedback { margin: 8px 0 0; color: #a23c3c; text-align: center; font-size: .82rem; line-height: 1.5; }
+  .feedback:empty { margin: 0; }
 </style>

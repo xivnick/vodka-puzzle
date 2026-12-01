@@ -23,39 +23,66 @@ function neighbors(index, rows, columns) {
   return result;
 }
 
-export function isHitoriComplete(board, numbers = grid) {
+function duplicateIndices(sums) {
+  const counts = new Map();
+  for (const sum of sums) counts.set(sum, (counts.get(sum) ?? 0) + 1);
+  const duplicates = new Set();
+  sums.forEach((sum, index) => {
+    if (counts.get(sum) > 1) duplicates.add(index);
+  });
+  return duplicates;
+}
+
+export function inspectHitori(board, numbers = grid) {
   const rows = numbers.length;
   const columns = numbers[0].length;
   const rowSums = Array(rows).fill(0);
   const columnSums = Array(columns).fill(0);
-  let firstRemaining = -1;
-  let remaining = 0;
+  const adjacentErased = new Set();
+  const regions = [];
+  const visited = new Set();
 
   for (let index = 0; index < rows * columns; index++) {
     const row = Math.floor(index / columns);
     const column = index % columns;
     if (board[index] === ERASED) {
-      if (column + 1 < columns && board[index + 1] === ERASED) return false;
-      if (row + 1 < rows && board[index + columns] === ERASED) return false;
+      for (const next of neighbors(index, rows, columns)) {
+        if (board[next] === ERASED) {
+          adjacentErased.add(index);
+          break;
+        }
+      }
       continue;
     }
 
     rowSums[row] += numbers[row][column];
     columnSums[column] += numbers[row][column];
-    if (firstRemaining === -1) firstRemaining = index;
-    remaining++;
-  }
+    if (visited.has(index)) continue;
 
-  if (!remaining || new Set(rowSums).size !== rows || new Set(columnSums).size !== columns) return false;
-
-  const connected = [firstRemaining];
-  const visited = new Set(connected);
-  for (const index of connected) {
-    for (const next of neighbors(index, rows, columns)) {
-      if (visited.has(next) || board[next] === ERASED) continue;
-      visited.add(next);
-      connected.push(next);
+    const region = [index];
+    regions.push(region);
+    visited.add(index);
+    for (const cell of region) {
+      for (const next of neighbors(cell, rows, columns)) {
+        if (visited.has(next) || board[next] === ERASED) continue;
+        visited.add(next);
+        region.push(next);
+      }
     }
   }
-  return visited.size === remaining;
+
+  const disconnected = new Set();
+  if (regions.length > 1) {
+    const largestSize = Math.max(...regions.map(region => region.length));
+    const largestRegions = regions.filter(region => region.length === largestSize);
+    for (const region of regions) {
+      if (largestRegions.length === 1 && region === largestRegions[0]) continue;
+      for (const index of region) disconnected.add(index);
+    }
+  }
+
+  const duplicateRows = duplicateIndices(rowSums);
+  const duplicateColumns = duplicateIndices(columnSums);
+  const complete = regions.length === 1 && !adjacentErased.size && !duplicateRows.size && !duplicateColumns.size;
+  return { adjacentErased, disconnected, duplicateRows, duplicateColumns, complete };
 }
