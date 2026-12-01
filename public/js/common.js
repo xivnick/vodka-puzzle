@@ -428,7 +428,11 @@ function stopRecentBannerPolling() {
 }
 
 // ── Completion recording ─────────────────────────────────────────────────────
-function _completionSavedKey(puzzleId) { return `completion_saved_${SEASON_ID}_${getUserId() || 'guest'}_${puzzleId}`; }
+function _completionSavedKey(puzzleId) {
+  const revision = window.puzzlePage?.id === puzzleId ? window.puzzlePage.completionRevision : '';
+  const puzzleKey = revision ? `${puzzleId}:${revision}` : puzzleId;
+  return `completion_saved_${SEASON_ID}_${getUserId() || 'guest'}_${puzzleKey}`;
+}
 
 function isGuest() {
   const nick = getNickname();

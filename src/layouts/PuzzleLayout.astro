@@ -1,6 +1,6 @@
 ---
 import PageLayout from './PageLayout.astro';
-const { title, puzzleId, description, subtitle, showCloud = true, showLeaderboard = true, preview = false, showPreviewCloud = true, showPreviewLeaderboard = true } = Astro.props;
+const { title, puzzleId, description, subtitle, showCloud = true, showLeaderboard = true, preview = false, showPreviewCloud = true, showPreviewLeaderboard = true, completionRevision = '' } = Astro.props;
 const hasControls = Astro.slots.has('controls');
 const hasCustomLeaderboard = Astro.slots.has('leaderboard');
 const hasCompletion = Astro.slots.has('completion');
@@ -9,8 +9,8 @@ const managed = !preview && /^\d{6}_\d{2}$/.test(puzzleId || '');
 <PageLayout title={title} description={description} subtitle={subtitle} puzzle>
 <Fragment slot="head">
   <slot name="head" />
-  {managed && <script is:inline define:vars={{puzzleId}}>
-    window.puzzlePage = { id: puzzleId, published: false };
+  {managed && <script is:inline define:vars={{puzzleId, completionRevision}}>
+    window.puzzlePage = { id: puzzleId, published: false, completionRevision };
     // Start metadata alongside the static puzzle and account initialization.
     getPuzzleDetails(puzzleId).catch(() => {});
   </script>}

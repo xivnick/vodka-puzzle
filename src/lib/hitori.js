@@ -23,21 +23,13 @@ function neighbors(index, rows, columns) {
   return result;
 }
 
-function duplicateIndices(sums) {
-  const counts = new Map();
-  for (const sum of sums) counts.set(sum, (counts.get(sum) ?? 0) + 1);
-  const duplicates = new Set();
-  sums.forEach((sum, index) => {
-    if (counts.get(sum) > 1) duplicates.add(index);
-  });
-  return duplicates;
-}
-
 export function inspectHitori(board, numbers = grid) {
   const rows = numbers.length;
   const columns = numbers[0].length;
-  const rowSums = Array(rows).fill(0);
-  const columnSums = Array(columns).fill(0);
+  const rowValues = Array.from({ length: rows }, () => new Set());
+  const columnValues = Array.from({ length: columns }, () => new Set());
+  const duplicateRows = new Set();
+  const duplicateColumns = new Set();
   const adjacentErased = new Set();
   const regions = [];
   const visited = new Set();
@@ -55,8 +47,11 @@ export function inspectHitori(board, numbers = grid) {
       continue;
     }
 
-    rowSums[row] += numbers[row][column];
-    columnSums[column] += numbers[row][column];
+    const value = numbers[row][column];
+    if (rowValues[row].has(value)) duplicateRows.add(row);
+    if (columnValues[column].has(value)) duplicateColumns.add(column);
+    rowValues[row].add(value);
+    columnValues[column].add(value);
     if (visited.has(index)) continue;
 
     const region = [index];
@@ -81,8 +76,6 @@ export function inspectHitori(board, numbers = grid) {
     }
   }
 
-  const duplicateRows = duplicateIndices(rowSums);
-  const duplicateColumns = duplicateIndices(columnSums);
   const complete = regions.length === 1 && !adjacentErased.size && !duplicateRows.size && !duplicateColumns.size;
   return { adjacentErased, disconnected, duplicateRows, duplicateColumns, complete };
 }
