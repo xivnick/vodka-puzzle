@@ -74,11 +74,11 @@ const columns = grid[0].length;
   .cell.erased.adjacent { background: #a94444; }
   .cell.erased.adjacent:focus-visible { background: #873535; }
   .row-marker, .column-marker {
-    position: absolute; background: #4b8b61; pointer-events: none;
+    display: none; position: absolute; background: #4b8b61; pointer-events: none;
   }
   .row-marker { right: 0; inset-block: 0; width: 4px; }
   .column-marker { bottom: 0; inset-inline: 0; height: 4px; }
-  .duplicate-row .row-marker, .duplicate-column .column-marker { background: #e16666; }
+  .row-satisfied .row-marker, .column-satisfied .column-marker { display: block; }
   .cell.noted::after {
     content: ''; position: absolute; top: 15%; right: 15%; width: 5px; height: 5px;
     border-radius: 50%; background: #4a6fa5;
