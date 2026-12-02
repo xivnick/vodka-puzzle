@@ -1,5 +1,5 @@
 import { writeNumber } from '../lib/number-notes.js';
-import { parseSkyscraperNotes, parseSkyscraperState, skyscraperClueErrors, skyscraperConflicts, solvedSkyscraper } from '../lib/skyscraper.js';
+import { parseSkyscraperNotes, parseSkyscraperState, skyscraperClueStates, skyscraperConflicts, solvedSkyscraper } from '../lib/skyscraper.js';
 
 const game = document.getElementById('skyGame');
 const puzzle = JSON.parse(game.dataset.puzzle);
@@ -41,7 +41,7 @@ function checkComplete() {
 
 function render() {
   const conflicts = skyscraperConflicts(puzzle, values);
-  const clueErrors = skyscraperClueErrors(puzzle, values);
+  const { errors, satisfied } = skyscraperClueStates(puzzle, values);
   cells.forEach((cell, index) => {
     cell.replaceChildren();
     if (values[index]) cell.textContent = values[index];
@@ -63,7 +63,11 @@ function render() {
     const column = index % size;
     cell.setAttribute('aria-label', `${row + 1}행 ${column + 1}열${values[index] ? `, 숫자 ${values[index]}` : ', 빈칸'}${givens[index] ? ', 주어진 숫자' : ''}${conflicts.has(index) ? ', 중복 오류' : ''}${!values[index] && notes[index].length ? `, 메모 ${notes[index].join(', ')}` : ''}`);
   });
-  document.querySelectorAll('.sky-clue').forEach(clue => clue.classList.toggle('error', clueErrors.has(clue.dataset.clue)));
+  document.querySelectorAll('.sky-clue').forEach(clue => {
+    const key = clue.dataset.clue;
+    clue.classList.toggle('error', errors.has(key));
+    clue.classList.toggle('satisfied', Boolean(puzzle.sumVisibleHeights) && satisfied.has(key));
+  });
   checkComplete();
 }
 

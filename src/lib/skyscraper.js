@@ -75,18 +75,25 @@ export function skyscraperConflicts(puzzle, values) {
   return conflicts;
 }
 
-export function skyscraperClueErrors(puzzle, values) {
+export function skyscraperClueStates(puzzle, values) {
   const errors = new Set();
+  const satisfied = new Set();
   for (const side of ['top', 'right', 'bottom', 'left']) {
     puzzle.clues[side].forEach((clue, index) => {
       if (clue == null) return;
       const line = lineFrom(puzzle, values, side, index);
       const firstBlank = line.indexOf(0);
       const visiblePrefix = measureVisible(firstBlank < 0 ? line : line.slice(0, firstBlank), puzzle.sumVisibleHeights);
-      if (visiblePrefix > clue || (firstBlank < 0 && visiblePrefix !== clue)) errors.add(`${side}-${index}`);
+      const key = `${side}-${index}`;
+      if (visiblePrefix > clue || (firstBlank < 0 && visiblePrefix !== clue)) errors.add(key);
+      else if (firstBlank < 0) satisfied.add(key);
     });
   }
-  return errors;
+  return { errors, satisfied };
+}
+
+export function skyscraperClueErrors(puzzle, values) {
+  return skyscraperClueStates(puzzle, values).errors;
 }
 
 export function solvedSkyscraper(puzzle, values) {
