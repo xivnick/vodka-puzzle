@@ -1,0 +1,8 @@
+---
+import Skyscraper from '../../components/Skyscraper.astro';
+import catalog from '../../data/puzzles.json';
+import { skyscraperSum261202 as puzzle } from '../../lib/skyscraper.js';
+
+const { title, summary } = catalog.find(entry => entry.id === puzzle.id);
+---
+<Skyscraper {puzzle} {title} {summary} enableNotes />

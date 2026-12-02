@@ -3,8 +3,9 @@ import PuzzleLayout from '../layouts/PuzzleLayout.astro';
 import PuzzleCompletion from './PuzzleCompletion.astro';
 import NumberPad from './NumberPad.astro';
 
-const { puzzle, title = puzzle.title, puzzleId = puzzle.id, preview = false, enableNotes = false } = Astro.props;
+const { puzzle, title = puzzle.title, puzzleId = puzzle.id, summary, preview = false, enableNotes = false } = Astro.props;
 const size = puzzle.givens.length;
+const clueRule = puzzle.sumVisibleHeights ? '보이는 건물들의 층수 합계' : '보이는 건물의 수';
 const cells = Array.from({ length: size ** 2 }, (_, index) => ({
   row: Math.floor(index / size),
   column: index % size,
@@ -14,19 +15,19 @@ const cells = Array.from({ length: size ** 2 }, (_, index) => ({
 <PuzzleLayout
   title={title}
   puzzleId={puzzleId}
-  subtitle={`${size}×${size} · 바깥 단서만큼 보이도록 건물 높이를 채우세요`}
-  description={`${size}×${size} 라틴방진에 각 방향의 스카이스크레이퍼 단서를 만족하도록 숫자를 채우는 퍼즐`}
+  subtitle={summary ?? `${size}×${size} · 바깥 단서만큼 보이도록 건물 높이를 채우세요`}
+  description={summary ?? `${size}×${size} 라틴방진에 각 방향의 스카이스크레이퍼 단서를 만족하도록 숫자를 채우는 퍼즐`}
   preview={preview} showCloud={!preview}
   showLeaderboard={!preview}
 >
   <div slot="rules" class="sky-rules">
     <p>각 가로줄과 세로줄에 1~{size}이 정확히 한 번씩 나타나도록 숫자를 채우세요.</p>
-    <p>격자 안의 숫자는 그만큼의 높이를 가지는 건물입니다. 격자 바깥의 숫자는 그 방향에서 봤을 때 보이는 그 줄 건물의 수입니다. 작은 건물은 큰 건물에 가려집니다.</p>
+    <p>격자 안의 숫자는 건물의 층수입니다. 격자 바깥의 숫자는 그 방향에서 해당 줄을 봤을 때 {clueRule}입니다. 앞에 더 높은 건물이 있으면 뒤의 낮은 건물은 보이지 않습니다.</p>
   </div>
   <div slot="controls">
-    칸을 누른 뒤 숫자 버튼이나 키보드의 1~{size}을 입력하세요.<br />
+    칸을 누른 뒤 1~{size}을 입력하세요.<br />
     {enableNotes && <>메모하기 버튼이나 M을 눌러 메모 입력을 켜고 끄세요.<br /></>}
-    방향키로 칸을 옮기고, Backspace 또는 Delete로 지울 수 있습니다.
+    다른 칸을 눌러 이동하고, 지우기 버튼으로 입력을 지울 수 있습니다.
   </div>
   <section
     id="skyGame"

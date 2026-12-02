@@ -17,16 +17,32 @@ export const skyscraper260920 = {
   },
 };
 
-export function countVisible(values) {
-  let count = 0;
+export const skyscraperSum261202 = {
+  id: '261202_01',
+  sumVisibleHeights: true,
+  givens: Array.from({ length: 6 }, () => Array(6).fill(0)),
+  clues: {
+    top: [12, null, null, 9, null, null],
+    right: [null, null, null, 17, null, null],
+    bottom: [null, null, 17, 15, null, 14],
+    left: [null, 19, null, null, null, null],
+  },
+};
+
+function measureVisible(values, sumHeights = false) {
+  let total = 0;
   let highest = 0;
   for (const value of values) {
     if (value > highest) {
       highest = value;
-      count += 1;
+      total += sumHeights ? value : 1;
     }
   }
-  return count;
+  return total;
+}
+
+export function countVisible(values) {
+  return measureVisible(values);
 }
 
 function lineFrom(puzzle, values, side, index) {
@@ -66,7 +82,7 @@ export function skyscraperClueErrors(puzzle, values) {
       if (clue == null) return;
       const line = lineFrom(puzzle, values, side, index);
       const firstBlank = line.indexOf(0);
-      const visiblePrefix = countVisible(firstBlank < 0 ? line : line.slice(0, firstBlank));
+      const visiblePrefix = measureVisible(firstBlank < 0 ? line : line.slice(0, firstBlank), puzzle.sumVisibleHeights);
       if (visiblePrefix > clue || (firstBlank < 0 && visiblePrefix !== clue)) errors.add(`${side}-${index}`);
     });
   }
