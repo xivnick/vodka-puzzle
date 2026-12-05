@@ -60,6 +60,10 @@ python3 scripts/database.py /비공개/경로/daily-sudoku-YYYY-MM-DD.sql
 
 Supabase의 수집기 자체가 멈추면 원격 진단 로그도 누락될 수 있다. 별도로 `python3 scripts/deploy-health-monitor.py`가 웹 서버 계정의 cron에 1분마다 실행하는 독립 검사를 설치한다. 웹 정적 응답, Supabase 인증, 게스트 데일리 요약의 상태·소요 시간·오류 분류와 반환된 Supabase 요청 ID·Cloudflare Ray ID를 `/home/xivnick/vodka-puzzle/diagnostics/health-logs/YYYY-MM-DD.jsonl`에 기록한다. 데이터 API의 503 응답에서는 허용된 PostgREST 오류 코드도 남긴다. 사이트 검사에는 공개 키만 사용하며 응답 본문·IP·계정 정보는 저장하지 않는다. 파일은 공개 사이트 루트 밖에 디렉터리 700, 파일 600으로 생성하며 30일분을 유지한다. 실행 오류는 같은 상위 디렉터리의 `monitor-last-run.log`로 확인한다. 1분 단위 관측은 짧은 장애나 특정 브라우저의 연결 장애를 놓칠 수 있다.
 
+Mac의 LaunchAgent `me.xivnick.vodka-puzzle.recovery`는 1분마다 웹 서버의 독립 검사 결과를 SSH로 읽는다. 최신 표본 5개에서 정적 응답은 정상이고 인증과 데일리 요약이 모두 시간 초과 또는 HTTP 5xx일 때, 프로젝트 관리 상태를 확인하고 Mac에서 세 응답을 다시 검사한다. 조건이 유지되면 Supabase 재시작을 한 번 요청한다. 정상 응답이 두 차례 연속 확인될 때까지 같은 장애의 재시작 요청을 반복하지 않으며, 별도 장애라도 1시간 안에는 추가 요청하지 않는다. 15분 후에도 복구가 확인되지 않으면 이벤트를 기록한다.
+
+자동 복구의 상태와 이벤트는 `~/.local/state/vodka-puzzle/recovery/`에 기록한다. 로그인이 유지되고 Mac이 깨어 있을 때 작동한다. 설치한 스크립트로 `--check`를 실행하면 최신 웹 서버 관측과 관리 API 읽기 권한을 검사한다. 관리 토큰은 로컬 `~/.supabase/access-token`에서 읽는다. LaunchAgent를 내릴 때는 `launchctl bootout gui/$(id -u)/me.xivnick.vodka-puzzle.recovery`를 실행한다.
+
 Supabase Metrics API에서 1분마다 CPU·I/O 대기·메모리·스왑·OOM·디스크·DB 연결·풀 대기 수치를 읽어 30일간 보존한다. 사용자, 쿼리 원문, 응답 본문은 삭제하고 허용된 수치만 남긴다. 수집기는 지표 API 실패 시 HTTP 상태 또는 시간 초과를 기록한다. Mac의 LaunchAgent `me.xivnick.vodka-puzzle.supabase-resources`는 로그인 세션이 실행되는 동안 `~/.local/state/vodka-puzzle/supabase-resources/`에 남긴다. 상시 웹 서버에서 수집하려면 이 프로젝트의 `analytics_logs_read`만 부여한 Supabase 토큰을 `python3 scripts/deploy-health-monitor.py --metrics-token-file <파일>`에 전달한다. 수집 성공을 확인한 뒤 토큰을 600으로 설치하고 cron을 등록한다. 웹 서버 수집 경로는 진단 디렉터리의 `resource-logs/`다. 로컬의 전체 권한 관리 토큰은 웹 서버로 배포하지 않는다.
 
 `python3 scripts/inspect-server-health.py --minutes 30`은 두 관측 기록을 분 단위로 나란히 표시한다. 과거 시각을 볼 때는 `--until 2026-11-27T08:30:00+09:00`처럼 조회 종료 시간을 지정한다. 장애로 지표 API도 멈췄다면 마지막으로 성공한 자원 표본과 재개 시점, Supabase Database Reports의 이력을 대조한다. `python3 scripts/inspect-request-health.py --minutes 30`은 클라이언트 로그, DB·인증 시간 초과 집계, 현재 자원 스냅샷과 연결 수를 읽는다. 클라이언트 이벤트는 수집 중 장애가 나면 유실될 수 있다.
